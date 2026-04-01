@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>모닝 리뷰 대시보드</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <!-- Lucide Icons (CDN version) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        background: '#0f172a', /* slate-900 */
+                        surface: '#1e293b', /* slate-800 */
+                        border: '#334155', /* slate-700 */
+                        primary: '#3b82f6', /* blue-500 */
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .bento-card {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .bento-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex justify-center">
+
+    <div id="root" class="w-full max-w-6xl"></div>
+
+    <script type="text/babel">
+        // 컴포넌트들 정의
+        const { useState, useEffect } = React;
+
+        // --- 헤더 / 상단 배너 ---
+        const HeaderComponent = () => {
+            const [time, setTime] = useState(new Date());
+
+            useEffect(() => {
+                const timer = setInterval(() => setTime(new Date()), 1000);
+                return () => clearInterval(timer);
+            }, []);
+
+            const dateString = time.toLocaleDateString('ko-KR', {
+                year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
+            });
+            const timeString = time.toLocaleTimeString('ko-KR', {
+                hour: '2-digit', minute: '2-digit', second: '2-digit'
+            });
+
+            return (
+                <div className="mb-8 flex flex-col sm:flex-row items-baseline justify-between gap-4">
+                    <div>
+                        <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">좋은 아침입니다, 기성님! 👋</h1>
+                        <p className="text-slate-400 text-lg">오늘도 활기찬 하루 되세요.</p>
+                    </div>
+                    <div className="text-right">
+                        <div className="text-xl font-semibold text-primary">{dateString}</div>
+                        <div className="text-3xl font-mono text-slate-300 tracking-wider">{timeString}</div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- 날씨 위젯 (1/4) ---
+        const WeatherCard = () => {
+            return (
+                <div className="bento-card md:col-span-1 h-full relative overflow-hidden">
+                    {/* Background subtle gradient */}
+                    <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+                        <i data-lucide="cloud-rain" className="w-32 h-32"></i>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-slate-400 font-semibold mb-2 z-10">
+                        <i data-lucide="map-pin" className="w-5 h-5"></i>
+                        서울, 대한민국
+                    </div>
+                    
+                    <div className="flex items-end gap-4 z-10 mt-auto">
+                        <i data-lucide="cloud-drizzle" className="w-16 h-16 text-blue-400"></i>
+                        <div>
+                            <div className="text-5xl font-bold">14°C</div>
+                            <div className="text-slate-400">흐리고 가끔 비</div>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 mt-6 z-10 text-sm">
+                        <div className="bg-slate-800 p-3 rounded-lg border border-slate-700 flex flex-col gap-1">
+                            <span className="text-slate-400 flex items-center gap-1"><i data-lucide="thermometer" className="w-4 h-4"></i>체감</span>
+                            <span className="text-lg font-semibold">13°C</span>
+                        </div>
+                        <div className="bg-slate-800 p-3 rounded-lg border border-slate-700 flex flex-col gap-1">
+                            <span className="text-slate-400 flex items-center gap-1"><i data-lucide="droplets" className="w-4 h-4"></i>습도</span>
+                            <span className="text-lg font-semibold">65%</span>
+                        </div>
+                    </div>
+
+                    <div className="mt-4 bg-blue-500/10 border border-blue-500/30 rounded-lg p-3 flex items-start gap-3 z-10">
+                        <i data-lucide="umbrella" className="w-5 h-5 text-blue-400 mt-0.5"></i>
+                        <p className="text-sm text-blue-200"><strong>우산 챙기기:</strong> 강수 확률이 60% 입니다. 외출 시 우산을 꼭 챙기세요!</p>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- 경제 지표 위젯 (2/4) ---
+        const EconomicCard = () => {
+            const indices = [
+                { name: 'USD/KRW', value: '1,350.20', change: '+2.10', percent: '+0.15%', isUp: true, icon: 'dollar-sign' },
+                { name: 'KOSPI', value: '2,740.15', change: '-15.20', percent: '-0.55%', isUp: false, icon: 'trending-down' },
+                { name: '나스닥 100', value: '18,250.00', change: '+120.50', percent: '+0.66%', isUp: true, icon: 'trending-up' },
+                { name: '금 (1oz)', value: '$2,305.10', change: '+15.40', percent: '+0.67%', isUp: true, icon: 'sparkles' },
+            ];
+
+            return (
+                <div className="bento-card md:col-span-2 h-full flex flex-col">
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-xl font-bold flex items-center gap-2">
+                            <i data-lucide="bar-chart-2" className="w-6 h-6 text-primary"></i>
+                            주요 경제 지표
+                        </h2>
+                        <span className="text-xs text-slate-400 font-mono">15분 지연 (Mock Data)</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
+                        {indices.map((idx, i) => (
+                            <div key={i} className="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50 flex flex-col justify-between">
+                                <div className="text-slate-400 text-sm font-medium flex items-center gap-2 mb-2">
+                                    <i data-lucide={idx.icon} className="w-4 h-4"></i>
+                                    {idx.name}
+                                </div>
+                                <div className="text-2xl font-bold tracking-tight mb-1">{idx.value}</div>
+                                <div className={`flex items-center gap-1 text-sm font-semibold ${idx.isUp ? 'text-red-400' : 'text-blue-400'}`}>
+                                    <i data-lucide={idx.isUp ? 'arrow-up-right' : 'arrow-down-right'} className="w-4 h-4"></i>
+                                    {idx.change} ({idx.percent})
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    
+                    {/* Mini chart placeholder */}
+                    <div className="mt-4 pt-4 border-t border-slate-700 h-24 flex items-end gap-1 opacity-50">
+                        {[40, 50, 45, 60, 55, 70, 65, 80, 75, 90, 85, 95].map((h, i) => (
+                            <div key={i} className="w-full bg-primary/40 rounded-t-sm transition-all hover:bg-primary" style={{height: `${h}%`}}></div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        // --- 이달 달력 위젯 (1/4) ---
+        const CalendarCard = () => {
+            const days = ['일', '월', '화', '수', '목', '금', '토'];
+            // Mock: 현재 달(임의) 30일까지 있다고 가정, 1일은 수요일(idx: 3)
+            const emptyCells = Array(3).fill(null);
+            const dates = Array.from({length: 30}, (_, i) => i + 1);
+            const today = new Date().getDate(); // 실제 오늘 날짜. Mock UI에서는 적당한 날을 오늘로 보일 수 있음.
+
+            const events = {
+                [today]: '오늘',
+                [today + 2]: '주간 회의',
+                [today + 5]: '마감일'
+            };
+
+            return (
+                <div className="bento-card md:col-span-1 h-full">
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-xl font-bold">2026년 3월</h2>
+                        <div className="flex gap-2">
+                            <button className="p-1 hover:bg-slate-700 rounded"><i data-lucide="chevron-left" className="w-5 h-5"></i></button>
+                            <button className="p-1 hover:bg-slate-700 rounded"><i data-lucide="chevron-right" className="w-5 h-5"></i></button>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold mb-2">
+                        {days.map(d => <div key={d} className={d === '일' ? 'text-red-400' : 'text-slate-400'}>{d}</div>)}
+                    </div>
+
+                    <div className="grid grid-cols-7 gap-1 text-sm flex-1">
+                        {emptyCells.map((_, i) => <div key={`empty-${i}`} className="p-2"></div>)}
+                        {dates.map(date => {
+                            const isToday = date === today;
+                            const hasEvent = events[date];
+                            
+                            return (
+                                <div key={date} className={`
+                                    relative flex items-center justify-center p-2 rounded-lg cursor-pointer transition-colors
+                                    ${isToday ? 'bg-primary text-white font-bold' : 'hover:bg-slate-700'}
+                                `}>
+                                    {date}
+                                    {hasEvent && !isToday && (
+                                        <div className="absolute bottom-1 w-1 h-1 bg-red-400 rounded-full"></div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                    
+                    <div className="mt-auto pt-4 border-t border-slate-700">
+                        <h3 className="text-sm font-semibold text-slate-400 mb-2">다가오는 일정</h3>
+                        <ul className="text-sm space-y-2">
+                            <li className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-primary"></div>오늘</li>
+                            <li className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-red-400"></div>{today+2}일 - 주간 회의</li>
+                        </ul>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- 메인 대시보드 조립 ---
+        const Dashboard = () => {
+            useEffect(() => {
+                // Lucide 아이콘 렌더링 초기화
+                lucide.createIcons();
+            });
+
+            return (
+                <div className="w-full flex flex-col h-full animate-fade-in">
+                    <HeaderComponent />
+                    
+                    {/* Bento Box Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6 flex-1">
+                        <WeatherCard />
+                        <EconomicCard />
+                        <CalendarCard />
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Dashboard />);
+    </script>
+    <style>
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</body>
+</html>
